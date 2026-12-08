@@ -1,4 +1,5 @@
 import ColorMixerApp from "../color-mixer-app";
+import { MixingGuide } from "../components/mixing-guide";
 
 /*
  * The host graph. blode.co/color-mixer is a path on blode.co behind a rewrite,
@@ -12,6 +13,9 @@ const personId = "https://blode.co/#person";
 const orgId = "https://blode.co/#organization";
 const websiteId = "https://blode.co/#website";
 const breadcrumbId = "https://blode.co/color-mixer/#breadcrumb";
+const appId = "https://blode.co/color-mixer/#app";
+const description =
+  "A free online colour mixer that blends like real paint, so blue and yellow make green. Mix artist pigments in your browser. Requires WebGPU.";
 
 // One @graph with stable @ids, so each entity is defined once and referenced
 // by @id rather than duplicated inline.
@@ -19,35 +23,45 @@ const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      // A WebPage, not a WebApplication. WebApplication is a
-      // SoftwareApplication subtype, which validators hold to Google's Software
-      // App rich result: that requires aggregateRating or review, and the only
-      // ratings available here would be ones we wrote about our own tool, which
-      // Google's review policy forbids. The WebGPU requirement moves into the
-      // description, where a reader gets it before opening the page rather than
-      // after it fails to start.
       "@type": "WebPage",
       "@id": "https://blode.co/color-mixer/#webpage",
-      name: "Colour Mixer",
+      name: "Online Colour Mixer",
       // No trailing slash, matching alternates.canonical in app/layout.tsx.
       url: "https://blode.co/color-mixer",
-      description:
-        "Mix and blend colours online with an interactive colour mixer. Experiment with pigment combinations and create beautiful colour palettes in your browser. Requires a WebGPU-enabled browser.",
-      keywords: [
-        "Colour mixing",
-        "Pigment simulation",
-        "Palette design",
-        "WebGPU",
-      ],
+      description,
       inLanguage: "en-GB",
       isPartOf: { "@id": websiteId },
       creator: { "@id": personId },
       publisher: { "@id": orgId },
       breadcrumb: { "@id": breadcrumbId },
+      mainEntity: { "@id": appId },
       primaryImageOfPage: {
         "@type": "ImageObject",
         url: "https://blode.co/color-mixer/opengraph-image",
       },
+    },
+    // No aggregateRating or review: the only ones available would be ours, and
+    // Google's review policy forbids self-written ratings. That leaves the node
+    // ineligible for the software app rich result, which is fine; it is here to
+    // say what the page is, and every claim in it is visible on the page.
+    {
+      "@type": "WebApplication",
+      "@id": appId,
+      name: "Colour Mixer",
+      url: "https://blode.co/color-mixer",
+      description,
+      applicationCategory: "DesignApplication",
+      operatingSystem: "Any",
+      browserRequirements: "Requires a browser with WebGPU",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      featureList: [
+        "Pigment mixing with Mixbox",
+        "Artist palette with Colour Index names",
+        "Paint and smudge brushes",
+      ],
+      creator: { "@id": personId },
+      inLanguage: "en-GB",
     },
     // Starts at the blode.co root, not at this zone. The root crumb is named
     // for the person rather than "Home": it is the one piece of chrome this
@@ -89,7 +103,10 @@ export default function Page() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         type="application/ld+json"
       />
-      <ColorMixerApp />
+      <main>
+        <ColorMixerApp />
+        <MixingGuide />
+      </main>
     </>
   );
 }

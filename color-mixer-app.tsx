@@ -135,8 +135,9 @@ function App() {
   const isSupported = capability.status === "supported";
 
   return (
-    // The canvas is the page. Everything else floats over it.
-    <div className="relative h-dvh w-full overflow-hidden bg-white">
+    // The canvas fills the screen bar a 3rem strip, so the guide below peeks in
+    // and a touch screen has somewhere to scroll from: the canvas eats touches.
+    <div className="relative h-[calc(100dvh-3rem)] w-full overflow-hidden bg-white">
       {isSupported ? (
         <SimulationCanvas
           brushInput={brushInput}
@@ -150,7 +151,7 @@ function App() {
             app/page.tsx exactly. Visible title lives in the trail; keep a
             screen-reader h1 so the page still has a document heading. */}
         <div className="pointer-events-auto min-w-0">
-          <h1 className="sr-only">Colour Mixer</h1>
+          <h1 className="sr-only">Online Colour Mixer</h1>
           <ZoneBreadcrumb product="Colour Mixer" />
         </div>
 
@@ -166,48 +167,11 @@ function App() {
             </a>
           </Button>
 
-          {/*
-            A native <details>, so the prose stays in the server-rendered HTML
-            and indexable while the canvas keeps the whole viewport. No JS, no
-            state, and it collapses out of the way of the dock.
-          */}
-          <details className="group relative">
-            <summary
-              aria-label="How the mixing works"
-              className="inline-flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden"
-            >
+          <Button asChild size="icon" variant="ghost">
+            <a aria-label="How the mixing works" href="#how-it-works">
               <CircleInfoIcon aria-hidden="true" className="size-4" />
-            </summary>
-
-            {/* Absolute so opening it never reflows the header row. */}
-            <div className="absolute top-full right-0 z-10 mt-2 w-[min(58ch,calc(100vw-2.5rem))] space-y-3 rounded-surface bg-card/95 p-5 text-muted-foreground text-sm leading-relaxed shadow-[0_8px_30px_-6px_rgba(15,10,6,0.18)] ring-1 ring-inset ring-black/10 backdrop-blur-xl">
-              <h2 className="font-medium text-foreground text-sm">
-                How the mixing works
-              </h2>
-              <p>
-                Mixing colours on a screen means averaging RGB, which is why
-                blue and yellow give you grey there and green everywhere else.
-                Here every colour goes into Mixbox’s latent pigment space first.
-                Blue dragged through yellow turns green. White pulls a colour
-                back to a tint instead of just brightening it.
-              </p>
-
-              <p>
-                The palette is real paint. Each masstone keeps its Colour Index
-                name, so cadmium yellow is PY35 and phthalo blue is PB15, the
-                same codes on the side of the tube.
-              </p>
-
-              <p>
-                Every pigment also carries a tinting strength, and that’s the
-                part that catches you. Phthalo blue sits at 3, titanium white at
-                0.5. A little phthalo swallows a lot of white, so half and half
-                on the canvas is nothing like half and half in the result.
-              </p>
-
-              <p>Pick two and drag one through the other.</p>
-            </div>
-          </details>
+            </a>
+          </Button>
         </div>
       </header>
 
