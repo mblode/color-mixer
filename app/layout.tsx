@@ -18,12 +18,13 @@ const geistMono = Geist_Mono({
 
 const siteUrl = "https://blode.co/color-mixer";
 // Product first, then a colon, under 60 characters. Not a pipe, not a dash.
+// "Online" leads because that is the query: "online color mixer".
 // "Colour Mixer" is what blode.co/projects calls it; the breadcrumb and the
 // structured data all have to agree with that and with each other.
 const productName = "Colour Mixer";
-const title = `${productName}: mix and blend colours online`;
+const title = `Online ${productName}: mix colours like real paint`;
 const description =
-  "Mix and blend colours online with an interactive colour mixer. Experiment with pigment combinations and create beautiful colour palettes in your browser.";
+  "A free online colour mixer that blends like real paint, so blue and yellow make green, not grey. Pick artist pigments and drag one through another.";
 
 export const metadata: Metadata = {
   // The zone URL, not the bare origin (Rule 11). Only correct because the card
