@@ -73,6 +73,7 @@ interface PingPongTexture {
 
 interface SimulationCallbacks {
   onStatusChange?: (status: SimulationStatus, detail?: string) => void;
+  onHistoryChange?: (history: SimulationHistory) => void;
   onMetrics?: (metrics: SimulationMetrics) => void;
 }
 
@@ -249,6 +250,11 @@ export class FluidSimulation {
    * top of the undo stack is always the state prior to the newest edit.
    */
   private captureHistory() {
+    this.recordSnapshot();
+    this.callbacks.onHistoryChange?.(this.history);
+  }
+
+  private recordSnapshot() {
     const entry = this.snapshot();
     if (!entry) {
       return;
@@ -276,6 +282,7 @@ export class FluidSimulation {
     this.destroyEntry(target);
     this.stroke = null;
     this.pendingDabs = [];
+    this.callbacks.onHistoryChange?.(this.history);
     return true;
   }
 
@@ -533,6 +540,7 @@ export class FluidSimulation {
     // rather than restoring a mismatched copy later.
     this.discardEntries(this.undoStack);
     this.discardEntries(this.redoStack);
+    this.callbacks.onHistoryChange?.(this.history);
 
     const usage =
       GPUTextureUsage.TEXTURE_BINDING |

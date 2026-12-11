@@ -3,7 +3,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { dabRadiusAtRest } from "../brush/stroke";
 import { FluidSimulation } from "../simulation/fluid";
-import type { BrushInput, SimulationStatus } from "../simulation/types";
+import type {
+  BrushInput,
+  SimulationHistory,
+  SimulationStatus,
+} from "../simulation/types";
 
 export interface SimulationHandle {
   clear: () => void;
@@ -17,13 +21,18 @@ export interface SimulationCanvasProps {
   handleRef?: RefObject<SimulationHandle | null>;
   /** Surfaced in the dock rather than under the canvas. */
   onErrorChange?: (message: string | null) => void;
+  /** Whether there is anything to undo or redo, for the dock's buttons. */
+  onHistoryChange?: (history: SimulationHistory) => void;
 }
 
 export function SimulationCanvas({
   brushInput,
   handleRef,
   onErrorChange,
+  onHistoryChange,
 }: SimulationCanvasProps) {
+  const onHistoryChangeRef = useRef(onHistoryChange);
+  onHistoryChangeRef.current = onHistoryChange;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const simulationRef = useRef<FluidSimulation | null>(null);
@@ -43,6 +52,7 @@ export function SimulationCanvas({
     }
 
     const simulation = new FluidSimulation(canvas, {
+      onHistoryChange: (history) => onHistoryChangeRef.current?.(history),
       onStatusChange: (nextStatus, detail) => {
         setStatus(nextStatus);
         if (detail) {

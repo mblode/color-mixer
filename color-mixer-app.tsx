@@ -22,7 +22,7 @@ import {
   checkWebGPUCapability,
   type WebGPUCapabilityResult,
 } from "./lib/webgpu";
-import type { BrushInput } from "./simulation/types";
+import type { BrushInput, SimulationHistory } from "./simulation/types";
 
 const initialStatus: WebGPUCapabilityResult = {
   supported: false,
@@ -51,6 +51,7 @@ function App() {
   const [brushFlow, setBrushFlow] = useState(0.6);
   const [tool, setTool] = useState<Tool>("paint");
   const [simulationError, setSimulationError] = useState<string | null>(null);
+  const [history, setHistory] = useState<SimulationHistory | null>(null);
   const simulationHandle = useRef<SimulationHandle | null>(null);
   const customPigment = useMemo<PigmentPreset>(
     () => ({
@@ -143,6 +144,7 @@ function App() {
           brushInput={brushInput}
           handleRef={simulationHandle}
           onErrorChange={handleErrorChange}
+          onHistoryChange={setHistory}
         />
       ) : null}
 
@@ -250,14 +252,34 @@ function App() {
                 className="hidden h-14 w-px bg-black/5 lg:block"
               />
 
-              <Button
-                onClick={handleClear}
-                size="sm"
-                type="button"
-                variant="outline"
-              >
-                Clear
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  disabled={!history?.canUndo}
+                  onClick={handleUndo}
+                  size="sm"
+                  type="button"
+                  variant="outline"
+                >
+                  Undo
+                </Button>
+                <Button
+                  disabled={!history?.canRedo}
+                  onClick={handleRedo}
+                  size="sm"
+                  type="button"
+                  variant="outline"
+                >
+                  Redo
+                </Button>
+                <Button
+                  onClick={handleClear}
+                  size="sm"
+                  type="button"
+                  variant="outline"
+                >
+                  Clear
+                </Button>
+              </div>
             </div>
           </>
         ) : null}
