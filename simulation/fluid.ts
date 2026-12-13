@@ -257,6 +257,8 @@ export class FluidSimulation {
   private recordSnapshot() {
     const entry = this.snapshot();
     if (!entry) {
+      this.discardEntries(this.undoStack);
+      this.discardEntries(this.redoStack);
       return;
     }
     this.undoStack.push(entry);
@@ -277,6 +279,8 @@ export class FluidSimulation {
     const current = this.snapshot();
     if (current) {
       to.push(current);
+    } else {
+      this.discardEntries(to);
     }
     this.restore(target);
     this.destroyEntry(target);
