@@ -15,6 +15,7 @@ describe("checkWebGPUCapability", () => {
     expect(result).toMatchObject({
       supported: false,
       status: "unsupported",
+      reason: "no-api",
       message: "Navigator is unavailable in this environment.",
     });
   });
@@ -27,6 +28,7 @@ describe("checkWebGPUCapability", () => {
     expect(result).toMatchObject({
       supported: false,
       status: "unsupported",
+      reason: "no-api",
       message: "This browser does not expose navigator.gpu yet.",
     });
   });
@@ -43,6 +45,7 @@ describe("checkWebGPUCapability", () => {
     expect(result).toMatchObject({
       supported: false,
       status: "unsupported",
+      reason: "no-adapter",
       message: "No compatible WebGPU adapter was found.",
     });
   });
@@ -76,6 +79,7 @@ describe("checkWebGPUCapability", () => {
     expect(result).toMatchObject({
       supported: false,
       status: "unsupported",
+      reason: "no-adapter",
       message: "adapter failed",
     });
   });
@@ -91,6 +95,7 @@ describe("checkWebGPUCapability", () => {
     expect(result).toMatchObject({
       supported: false,
       status: "unsupported",
+      reason: "no-adapter",
       message: "Unknown WebGPU initialization error.",
     });
   });
