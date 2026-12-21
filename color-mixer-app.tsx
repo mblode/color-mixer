@@ -21,6 +21,7 @@ import { useHotkeys } from "./lib/use-hotkeys";
 import {
   checkWebGPUCapability,
   type WebGPUCapabilityResult,
+  type WebGPUUnsupportedReason,
 } from "./lib/webgpu";
 import type { BrushInput, SimulationHistory } from "./simulation/types";
 
@@ -180,24 +181,7 @@ function App() {
       {isChecking ? <CanvasMessage>Checking for WebGPU…</CanvasMessage> : null}
 
       {capability.status === "unsupported" ? (
-        <CanvasMessage>
-          <p className="font-medium text-base text-foreground">
-            This needs WebGPU
-          </p>
-          <p className="mt-1 max-w-[42ch]">
-            {capability.message ??
-              "Your browser cannot run the pigment simulation."}
-          </p>
-          <Button asChild className="mt-4" size="sm" variant="outline">
-            <a
-              href="https://developer.chrome.com/docs/web-platform/webgpu"
-              rel="noreferrer"
-              target="_blank"
-            >
-              Open WebGPU docs
-            </a>
-          </Button>
-        </CanvasMessage>
+        <WebGPUFallback reason={capability.reason} />
       ) : null}
 
       {simulationError ? (
@@ -300,6 +284,47 @@ function CanvasMessage({ children }: { children: React.ReactNode }) {
     <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center text-muted-foreground text-sm">
       {children}
     </div>
+  );
+}
+
+const fallbackCopy: Record<WebGPUUnsupportedReason, string> = {
+  "no-api":
+    "The mixer simulates wet paint on your graphics card, and this browser can’t do that yet. Try a recent version of Chrome, Edge or Safari.",
+  "no-adapter":
+    "Your browser has WebGPU but couldn’t reach a graphics card. Turn on hardware acceleration in its settings, or try another device.",
+};
+
+function WebGPUFallback({
+  reason = "no-api",
+}: {
+  reason?: WebGPUUnsupportedReason;
+}) {
+  return (
+    <CanvasMessage>
+      {/* Painted in this app and read back from its canvas, not a mock-up.
+          Hidden on short screens, where it would run under the header. */}
+      {/* biome-ignore lint/performance/noImgElement: self-hosted, one size */}
+      <img
+        alt="Three wavy strokes painted in the mixer. Yellow and blue make green where they cross, and yellow and red make orange."
+        className="mb-5 h-auto max-h-[36dvh] w-auto max-w-full sm:max-w-lg [@media(max-height:30rem)]:hidden"
+        height={340}
+        src="/color-mixer/still.webp"
+        width={780}
+      />
+      <h2 className="font-medium text-base text-foreground">
+        This needs WebGPU
+      </h2>
+      <p className="mt-1 max-w-[42ch]">{fallbackCopy[reason]}</p>
+      <Button asChild className="mt-4" size="sm" variant="outline">
+        <a
+          href="https://developer.chrome.com/docs/web-platform/webgpu"
+          rel="noreferrer"
+          target="_blank"
+        >
+          Open WebGPU docs
+        </a>
+      </Button>
+    </CanvasMessage>
   );
 }
 
